@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Umfrage: Rauchen, Aufhören und was dabei hilft</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; min-height: 100vh; display: flex;
+         align-items: center; justify-content: center; background: #ffffff; color: #1f2937; }
+  main { max-width: 26rem; padding: 2rem; text-align: center; line-height: 1.5; }
+  h1 { font-size: 1.25rem; margin: 0 0 .75rem; }
+  p { margin: 0 0 1rem; }
+  a { display: inline-block; padding: .75rem 1.5rem; border-radius: .5rem; background: #1f2937;
+      color: #ffffff; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Umfrage: Rauchen, Aufhören und was dabei hilft</h1>
+  <p id="hinweis">Einen Moment, die Umfrage wird geöffnet …</p>
+  <p><a id="weiter" href="#" hidden>Zur Umfrage</a></p>
+  <noscript><p>Bitte aktiviere JavaScript in deinem Browser und lade die Seite neu.</p></noscript>
+</main>
+<script>
+(function () {
+  // Die zwei Versionen derselben Umfrage (Studienprojekt HTW Berlin, M7 Marktforschung).
+  var ZIELE = {
+    a: "https://stage.questfox.com/p/HVV5wasml5",
+    b: "https://stage.questfox.com/p/FlPCQ1XcmH"
+  };
+  var MERKER = "nicorette_umfrage_version";
+
+  // Zufall 50:50. Wer die Seite noch einmal öffnet, bekommt dieselbe Version wie beim ersten Mal.
+  function wuerfeln() {
+    try {
+      var feld = new Uint8Array(1);
+      window.crypto.getRandomValues(feld);
+      return feld[0] < 128 ? "a" : "b";
+    } catch (e) {
+      return Math.random() < 0.5 ? "a" : "b";
+    }
+  }
+
+  var version = null;
+  try { version = window.localStorage.getItem(MERKER); } catch (e) {}
+  if (version !== "a" && version !== "b") {
+    version = wuerfeln();
+    try { window.localStorage.setItem(MERKER, version); } catch (e) {}
+  }
+
+  var ziel = ZIELE[version];
+  var knopf = document.getElementById("weiter");
+  knopf.href = ziel;
+  // Falls die automatische Weiterleitung blockiert wird, bleibt der Knopf als Ausweg.
+  setTimeout(function () {
+    knopf.hidden = false;
+    document.getElementById("hinweis").textContent = "Falls sich nichts öffnet, tippe hier:";
+  }, 1500);
+  window.location.replace(ziel);
+})();
+</script>
+</body>
+</html>
